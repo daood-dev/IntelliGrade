@@ -1,0 +1,17 @@
+{% extends "_auth.html" %}{% from "_ui.html" import icon, flashes %}
+{% block title %}Administrator sign in · IntelliGrade{% endblock %}
+{% block aside %}
+<h1>Oversight for the whole platform.</h1>
+<p>Approve teachers, manage accounts, review agent activity and keep an audit trail of every change.</p>
+{% endblock %}
+{% block card %}
+<a class="back-link" href="{{ url_for('portal_home') }}">{{ icon('back', 16) }}All sign-in options</a>
+<h1>Administrator sign in</h1>
+<p>Use the administrator account set up by your system operator.</p>
+{{ flashes() }}
+<form method="post" class="auth-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label>Email address<input type="email" name="email" required autocomplete="username"></label>
+<label>Password<input type="password" name="password" required autocomplete="current-password"></label>
+<button class="btn btn-primary full-btn" type="submit">Sign in</button></form>
+<p class="auth-switch">There is no public administrator registration.</p>
+{% endblock %}

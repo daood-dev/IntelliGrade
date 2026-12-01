@@ -1,0 +1,11 @@
+{% extends "_shell.html" %}{% from "_ui.html" import icon %}
+{% block home_url %}{{ url_for('student_dashboard') }}{% endblock %}
+{% block role_label %}Student{% endblock %}
+{% block nav %}{% set ep = request.endpoint %}
+<div class="nav-label">Learning</div>
+<a class="nav-link {{ 'active' if ep in ['student_dashboard', 'student_submit', 'student_submission_detail'] }}" href="{{ url_for('student_dashboard') }}">{{ icon('book') }}<span>My classroom</span></a>
+<a class="nav-link {{ 'active' if ep == 'student_progress' }}" href="{{ url_for('student_progress') }}">{{ icon('progress') }}<span>My progress</span></a>
+{% if coach_available %}<a class="nav-link {{ 'active' if ep == 'student_coach' }}" href="{{ url_for('student_coach') }}">{{ icon('assistant') }}<span>Study coach</span></a>{% endif %}
+<a class="nav-link {{ 'active' if ep == 'student_join_class' }}" href="{{ url_for('student_join_class') }}">{{ icon('join') }}<span>Join a class</span></a>
+{% endblock %}
+{% block top_actions %}<a class="icon-btn" href="{{ url_for('notifications_center') }}" aria-label="Notifications{% if unread_notification_count %} ({{ unread_notification_count }} unread){% endif %}">{{ icon('bell', 20) }}{% if unread_notification_count %}<span class="count">{{ unread_notification_count }}</span>{% endif %}</a>{% endblock %}

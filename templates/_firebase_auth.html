@@ -1,0 +1,87 @@
+{# Included by login.html / register.html when Firebase is enabled. Expects: role, fb_mode ('login'|'register') #}
+<div class="firebase-box">
+  <p class="firebase-title">{{ 'Sign in with Firebase' if fb_mode == 'login' else 'Create account with Firebase' }}</p>
+  <div id="fb-msg" class="flash" style="display:none"></div>
+  <form id="fb-form" class="auth-form" novalidate>
+    {% if fb_mode == 'register' %}<label>Full name<input id="fb-name" required autocomplete="name" placeholder="Your name"></label>{% endif %}
+    <label>Email address<input id="fb-email" type="email" required autocomplete="email" placeholder="you@example.com"></label>
+    <label>Password<input id="fb-password" type="password" required minlength="8" autocomplete="{{ 'new-password' if fb_mode == 'register' else 'current-password' }}" placeholder="{{ 'At least 8 characters' if fb_mode == 'register' else 'Your password' }}"></label>
+    <button id="fb-submit" class="btn btn-primary full-btn" type="submit">{{ 'Sign in' if fb_mode == 'login' else 'Create account' }}</button>
+  </form>
+  {% if fb_mode == 'login' %}<button id="fb-google" class="btn btn-outline full-btn" type="button" style="margin-top:10px">Continue with Google</button>{% endif %}
+  <p class="auth-switch">or use your email and password</p>
+</div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendEmailVerification,
+         updateProfile, GoogleAuthProvider, signInWithPopup, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const app = initializeApp({{ config.FIREBASE_WEB_CONFIG|tojson }});
+const auth = getAuth(app);
+const ROLE = {{ role|tojson }};
+const MODE = {{ fb_mode|tojson }};
+const CSRF = {{ csrf_token()|tojson }};
+const msg = document.getElementById("fb-msg");
+const submit = document.getElementById("fb-submit");
+
+function show(text, kind) { msg.textContent = text; msg.className = "flash " + (kind || "error"); msg.style.display = "block"; }
+function friendly(err) {
+  const map = {
+    "auth/invalid-credential": "Email or password is incorrect.",
+    "auth/wrong-password": "Email or password is incorrect.",
+    "auth/user-not-found": "Email or password is incorrect.",
+    "auth/email-already-in-use": "An account with that email already exists. Try signing in.",
+    "auth/weak-password": "Choose a stronger password (at least 8 characters).",
+    "auth/invalid-email": "Enter a valid email address.",
+    "auth/too-many-requests": "Too many attempts. Please wait a moment and try again.",
+    "auth/popup-closed-by-user": "Google sign-in was cancelled.",
+    "auth/network-request-failed": "Network error. Check your connection."
+  };
+  return map[err.code] || "Something went wrong. Please try again.";
+}
+async function exchange(user, name) {
+  const body = new FormData();
+  body.append("csrf_token", CSRF);
+  body.append("role", ROLE);
+  body.append("id_token", await user.getIdToken(true));
+  if (name) body.append("name", name);
+  const res = await fetch({{ url_for('firebase_session')|tojson }}, { method: "POST", body, credentials: "same-origin" });
+  const data = await res.json().catch(() => ({}));
+  await signOut(auth);               // the server session is the source of truth from here on
+  if (data.redirect) { window.location.href = data.redirect; return; }
+  show(data.message || data.error || "Sign-in failed.", data.pending ? "info" : "error");
+}
+document.getElementById("fb-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const email = document.getElementById("fb-email").value.trim();
+  const password = document.getElementById("fb-password").value;
+  const nameEl = document.getElementById("fb-name");
+  const name = nameEl ? nameEl.value.trim() : "";
+  if (!email || password.length < 8 || (MODE === "register" && !name)) { show("Fill in all fields (password: 8+ characters)."); return; }
+  submit.disabled = true;
+  try {
+    if (MODE === "register") {
+      const cred = await createUserWithEmailAndPassword(auth, email, password);
+      await updateProfile(cred.user, { displayName: name });
+      await sendEmailVerification(cred.user);
+      await signOut(auth);
+      show("Account created. We sent a verification email to " + email + ". Verify it, then sign in.", "success");
+    } else {
+      const cred = await signInWithEmailAndPassword(auth, email, password);
+      if (!cred.user.emailVerified) {
+        await sendEmailVerification(cred.user).catch(() => {});
+        await signOut(auth);
+        show("Please verify your email first. We just sent a new verification link.", "info");
+      } else {
+        await exchange(cred.user);
+      }
+    }
+  } catch (err) { show(friendly(err)); }
+  finally { submit.disabled = false; }
+});
+const googleBtn = document.getElementById("fb-google");
+if (googleBtn) googleBtn.addEventListener("click", async () => {
+  try { const cred = await signInWithPopup(auth, new GoogleAuthProvider()); await exchange(cred.user); }
+  catch (err) { show(friendly(err)); }
+});
+</script>

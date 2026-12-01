@@ -1,0 +1,3 @@
+{% extends "student_base.html" %}{% block title %}Join a class · IntelliGrade{% endblock %}{% block page_heading %}Join a class{% endblock %}{% block content %}
+<div class="page-intro"><div><h2>Enter your class code</h2><p>Ask your teacher for the seven-character classroom code.</p></div></div>
+<form class="panel form-panel" method="post" style="max-width:620px"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><div class="form-section-title"><span></span><div><b>Join classroom</b><p>Use the code shared by your teacher.</p></div></div><label>Class join code<input name="join_code" required maxlength="12" autocapitalize="characters" placeholder="e.g. A7K2M9Q"></label><button class="btn btn-primary" type="submit">Join class</button></form>{% endblock %}

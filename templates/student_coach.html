@@ -1,0 +1,27 @@
+{% extends "student_base.html" %}{% block title %}Study coach · IntelliGrade{% endblock %}{% block page_heading %}Study coach{% endblock %}{% block content %}
+<div class="page-intro"><div><h2>Understand your feedback</h2><p>An AI coach that can look at your published grades and your teacher's feedback to help you learn. It will explain ideas and suggest how to revise, but it will not write answers for work you still have to hand in. It can make mistakes, so check anything important with your teacher.</p></div></div>
+{% if not enabled %}<div class="panel answer-panel"><p><b>The study coach isn't switched on for your school yet.</b> Ask your teacher or administrator.</p></div>
+{% elif not ai_ready %}<div class="panel answer-panel"><p><b>The study coach is unavailable right now.</b> Please try again later.</p></div>
+{% else %}
+<div class="panel answer-panel"><div id="chat-log" class="chat-log" aria-live="polite"></div>
+<div class="chat-chips">{% for q in ['What should I improve first, based on my feedback?','How am I doing in each class?','What is coming up that I should prepare for?','Explain my latest feedback in simple words'] %}<button type="button" class="btn btn-outline btn-small chip">{{ q }}</button>{% endfor %}</div>
+<form id="chat-form" class="chat-form"><input id="chat-input" maxlength="800" placeholder="Ask your study coach…" autocomplete="off" required><button class="btn btn-primary" id="chat-send" type="submit">Ask</button></form></div>
+<script>
+(function(){
+  var log=document.getElementById('chat-log'),form=document.getElementById('chat-form'),input=document.getElementById('chat-input'),send=document.getElementById('chat-send');
+  var csrf={{ csrf_token()|tojson }},url={{ url_for('student_coach_ask')|tojson }},history=[];
+  function add(role,text){var d=document.createElement('div');d.className='chat-msg '+role;d.textContent=text;log.appendChild(d);log.scrollTop=log.scrollHeight;return d;}
+  async function ask(q){
+    add('user',q);var wait=add('bot','Thinking…');send.disabled=true;
+    var body=new FormData();body.append('csrf_token',csrf);body.append('message',q);body.append('history',JSON.stringify(history.slice(-8)));
+    try{
+      var r=await fetch(url,{method:'POST',body:body,credentials:'same-origin'});var data=await r.json().catch(function(){return {};});
+      if(r.ok&&data.answer){wait.textContent=data.answer;history.push({role:'user',content:q},{role:'assistant',content:data.answer});}
+      else{wait.textContent=data.error||'Something went wrong.';wait.classList.add('error');}
+    }catch(e){wait.textContent='Network error. Please try again.';wait.classList.add('error');}
+    send.disabled=false;input.focus();
+  }
+  form.addEventListener('submit',function(e){e.preventDefault();var q=input.value.trim();if(!q)return;input.value='';ask(q);});
+  document.querySelectorAll('.chip').forEach(function(b){b.addEventListener('click',function(){ask(b.textContent);});});
+})();
+</script>{% endif %}{% endblock %}

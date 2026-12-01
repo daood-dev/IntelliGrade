@@ -1,0 +1,16 @@
+{% extends "_shell.html" %}{% from "_ui.html" import icon %}
+{% block home_url %}{{ url_for('dashboard') }}{% endblock %}
+{% block role_label %}Teacher{% endblock %}
+{% block nav %}{% set ep = request.endpoint %}
+<div class="nav-label">Teaching</div>
+<a class="nav-link {{ 'active' if ep == 'dashboard' }}" href="{{ url_for('dashboard') }}">{{ icon('overview') }}<span>Overview</span></a>
+<a class="nav-link {{ 'active' if ep in ['teacher_classes', 'class_roster'] }}" href="{{ url_for('teacher_classes') }}">{{ icon('classes') }}<span>My classes</span></a>
+<a class="nav-link {{ 'active' if ep in ['assignments', 'new_assignment', 'edit_assignment'] }}" href="{{ url_for('assignments') }}">{{ icon('assignments') }}<span>Assignments</span></a>
+<a class="nav-link {{ 'active' if ep in ['submissions', 'submission_detail'] }}" href="{{ url_for('submissions') }}">{{ icon('submissions') }}<span>Submissions</span></a>
+<a class="nav-link {{ 'active' if ep == 'evaluate' }}" href="{{ url_for('evaluate') }}">{{ icon('evaluate') }}<span>Evaluate work</span></a>
+<div class="nav-label">Insight</div>
+<a class="nav-link {{ 'active' if ep == 'reports' }}" href="{{ url_for('reports') }}">{{ icon('analytics') }}<span>Analytics</span></a>
+<a class="nav-link {{ 'active' if ep in ['plagiarism_report', 'plagiarism_compare'] }}" href="{{ url_for('plagiarism_report') }}">{{ icon('integrity') }}<span>Integrity</span></a>
+<a class="nav-link {{ 'active' if ep == 'assistant_page' }}" href="{{ url_for('assistant_page') }}">{{ icon('assistant') }}<span>AI assistant</span></a>
+{% endblock %}
+{% block top_actions %}<a class="icon-btn" href="{{ url_for('notifications_center') }}" aria-label="Notifications{% if unread_notification_count %} ({{ unread_notification_count }} unread){% endif %}">{{ icon('bell', 20) }}{% if unread_notification_count %}<span class="count">{{ unread_notification_count }}</span>{% endif %}</a>{% endblock %}

@@ -1,0 +1,13 @@
+{% from "_ui.html" import icon, logo, flashes %}<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}IntelliGrade{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body class="auth-body">
+<div class="auth-split">
+<aside class="auth-aside"><a class="brand" href="{{ url_for('portal_home') }}">{{ logo(32) }}<span class="brand-name">IntelliGrade</span></a>
+<div class="aside-body">{% block aside %}{% endblock %}</div>
+<div class="aside-foot">AI drafts. Teachers decide.</div></aside>
+<main class="auth-main"><div class="auth-card">{% block card %}{% endblock %}</div></main>
+</div></body></html>

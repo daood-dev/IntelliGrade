@@ -1,0 +1,44 @@
+{% extends "base.html" %}{% from "_ui.html" import icon, mark, status_tag %}
+{% block title %}{{ submission.student_name }} · IntelliGrade{% endblock %}{% block page_heading %}Review submission{% endblock %}{% block content %}
+<a class="back-link" href="{{ url_for('submissions') }}">{{ icon('back', 16) }}All submissions</a>
+<div class="page-intro"><div><h2>{{ submission.student_name }}</h2><p>{{ submission.assignment_title }}, {{ submission.subject }}</p></div>{{ status_tag(submission.status, submission.grade_published) }}</div>
+<div class="workspace">
+<div class="workspace-main">
+<section class="panel answer-panel"><h3>Student answer</h3><p class="answer-text">{{ submission.answer }}</p><div class="rubric-box"><b>Rubric</b><p>{{ submission.rubric }}</p></div></section>
+
+<section class="panel answer-panel"><h3>Feedback draft</h3><p class="muted small">Written by the evaluator. Edit it in your review before publishing.</p><div class="feedback-text">{{ submission.feedback }}</div></section>
+
+<section class="panel answer-panel"><h3>AI suggestion</h3>
+<p class="muted">Ask for a fresh suggestion against the rubric. It does not change the current mark, feedback, review status or publication.</p>
+<form method="post" action="{{ url_for('generate_ai_suggestion', submission_id=submission.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-outline" type="submit">Generate a new AI suggestion</button></form>
+{% if submission.ai_suggestion_score is not none %}<div class="rubric-box"><b>Suggested mark</b><p>{{ mark(submission.ai_suggestion_score, submission.max_marks) }} <span class="muted small">{{ submission.ai_suggestion_engine or 'Evaluator' }}{% if submission.ai_suggestion_at %}, {{ submission.ai_suggestion_at|dt }}{% endif %}</span></p>
+<b>Suggested feedback</b><p class="answer-text" style="margin-top:6px">{{ submission.ai_suggestion_feedback }}</p>
+<p class="muted small">A suggestion only. Compare it with the answer and rubric, then copy or adapt anything you accept into your review.</p></div>
+{% else %}<p class="muted" style="margin-top:12px">No saved AI suggestion yet.</p>{% endif %}</section>
+
+<section class="panel answer-panel"><h3>Similarity check</h3><p class="muted">Compares this answer with other students' answers to the same assignment. A high score is a reason to look closer, not proof of copying.</p>
+{% if plag_matches %}<ul>{% for m in plag_matches %}<li><span class="tag {{ 'tag-red' if m.similarity >= plag.high else ('tag-amber' if m.similarity >= plag.medium else '') }}">{{ (m.similarity*100)|round|int }}%</span> with <b>{{ m.other_name }}</b>, {{ m.matched_words }} shared words, {{ m.status|title }}. <a class="text-link" href="{{ url_for('plagiarism_compare', match_id=m.id) }}">Compare answers</a></li>{% endfor %}</ul>{% else %}<p class="muted">No similar answers found.</p>{% endif %}
+<form method="post" action="{{ url_for('submission_plagiarism_check', submission_id=submission.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-outline btn-small" type="submit">Re-run similarity check</button></form></section>
+
+<section class="panel answer-panel"><h3>Files</h3>{% if attachments %}<ul>{% for f in attachments %}<li><a href="{{ url_for('download_attachment', file_id=f.id) }}">{{ f.original_name }}</a> <span class="muted small">{{ (f.size_bytes / 1024)|round(1) }} KB, {{ f.created_at|dt }}</span></li>{% endfor %}</ul>{% else %}<p class="muted">No file attached to this attempt.</p>{% endif %}
+{% if assignment_files %}<h4>Assignment resources</h4><ul>{% for f in assignment_files %}<li><a href="{{ url_for('download_attachment', file_id=f.id) }}">{{ f.original_name }}</a> <span class="muted small">{{ (f.size_bytes / 1024)|round(1) }} KB</span></li>{% endfor %}</ul>{% endif %}</section>
+
+<section class="panel answer-panel"><h3>Attempt history</h3>{% if history %}<ul>{% for h in history %}<li><a href="{{ url_for('submission_detail', submission_id=h.id) }}">Attempt #{{ h.id }}</a> <span class="muted small">{{ h.created_at|dt }}, {{ h.status }}, {% if h.grade_published %}published mark {{ '%g'|format(h.score) }}{% else %}not published{% endif %}</span></li>{% endfor %}</ul>{% else %}<p class="muted">No attempt history available.</p>{% endif %}</section>
+</div>
+
+<aside class="workspace-side">
+<section class="panel score-panel"><div class="overline">Current mark</div>{{ mark(submission.score, submission.max_marks, 'lg') }}<div class="score-bar"><span style="width:{{ (submission.score / submission.max_marks * 100) if submission.max_marks else 0 }}%"></span></div><p class="muted small" style="margin:0">AI suggestions are a starting point. Confirm the final mark with your own judgment.</p></section>
+
+<section class="panel answer-panel"><h3>Your review</h3><p class="muted small">Confirm or adjust the mark and add an optional note. Saving marks this submission as Reviewed.</p>
+<form method="post" action="{{ url_for('review_submission', submission_id=submission.id) }}" class="review-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label>Final mark (0 to {{ submission.max_marks }})<input type="number" name="score" min="0" max="{{ submission.max_marks }}" step="0.1" value="{{ submission.score }}" required></label>
+<label>Note to the student (optional)<textarea name="review_note" rows="4" placeholder="Explain your decision or add personal feedback"></textarea></label>
+<button class="btn btn-primary full-btn" type="submit">Save review</button></form></section>
+
+<section class="panel answer-panel"><h3>Publish to student</h3>
+{% if submission.status == 'Reviewed' %}{% if submission.grade_published %}<p><span class="tag tag-green">Published</span> The student can see this mark and feedback.</p>
+{% else %}<p class="muted">Reviewed, but the student cannot see it yet.</p><form method="post" action="{{ url_for('publish_grade', submission_id=submission.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-primary full-btn" type="submit">Publish grade to student</button></form>{% endif %}
+{% else %}<p class="muted">Save your review first. Then you can publish the grade.</p>{% endif %}</section>
+</aside>
+</div>
+{% endblock %}

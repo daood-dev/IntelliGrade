@@ -1,0 +1,18 @@
+{% extends "admin_base.html" %}{% from "_ui.html" import icon %}{% block title %}Dashboard · IntelliGrade{% endblock %}{% block page_heading %}Dashboard{% endblock %}{% block content %}
+<div class="page-intro"><div><h2>Platform overview</h2><p>Accounts, activity and anything waiting for an administrator.</p></div></div>
+<div class="stats-grid">
+<div class="stat-card"><div class="stat-top">Teachers awaiting approval</div><div class="stat-number">{{ pending|length }}</div></div>
+<div class="stat-card"><div class="stat-top">Student accounts</div><div class="stat-number">{{ student_count }}</div></div>
+<div class="stat-card"><div class="stat-top">Classes</div><div class="stat-number">{{ class_count }}</div></div>
+<div class="stat-card"><div class="stat-top">Submissions</div><div class="stat-number">{{ submission_count }}</div></div></div>
+<div class="stats-grid">
+<div class="stat-card"><div class="stat-top">Suspended accounts</div><div class="stat-number">{{ suspended_count }}</div></div>
+<div class="stat-card"><div class="stat-top">Open similarity flags</div><div class="stat-number">{{ open_flags }}</div></div>
+<a class="stat-card" href="{{ url_for('admin_agents') }}" style="text-decoration:none;color:inherit"><div class="stat-top">AI agents switched on</div><div class="stat-number">{{ agents_on }}<small>of {{ agents_total }}</small></div></a></div>
+<section class="panel"><div class="panel-head"><div><h3>Teacher approvals</h3><p>Approve only teachers your school has authorised.</p></div><a class="text-link" href="{{ url_for('admin_users') }}">Manage all users</a></div>
+{% if pending %}<div class="table-wrap"><table><thead><tr><th>Name</th><th>Email</th><th>Requested</th><th>Decision</th></tr></thead><tbody>{% for teacher in pending %}<tr><td><b>{{ teacher.name }}</b></td><td>{{ teacher.email }}</td><td>{{ teacher.created_at[:10] }}</td><td><form method="post" action="{{ url_for('admin_teacher_review', user_id=teacher.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="approve"><button class="btn btn-primary btn-small" type="submit">Approve</button></form> <form method="post" action="{{ url_for('admin_teacher_review', user_id=teacher.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="reject"><button class="btn btn-outline btn-small" type="submit">Reject</button></form></td></tr>{% endfor %}</tbody></table></div>
+{% else %}<div class="empty-state"><b>No requests waiting</b><p>New teacher registrations will appear here.</p></div>{% endif %}</section>
+<section class="panel"><div class="panel-head"><div><h3>Recent administrator activity</h3><p>Every administrative change is recorded.</p></div><a class="text-link" href="{{ url_for('admin_audit') }}">Full audit log</a></div>
+<div class="table-wrap"><table><thead><tr><th>When</th><th>Administrator</th><th>Action</th><th>Detail</th></tr></thead><tbody>{% for e in recent_audit %}<tr><td>{{ e.created_at|dt }}</td><td>{{ e.admin_name or '—' }}</td><td><span class="tag">{{ e.action.replace('_', ' ') }}</span></td><td>{{ e.detail or '' }}</td></tr>{% else %}<tr><td colspan="4">No administrator activity yet.</td></tr>{% endfor %}</tbody></table></div></section>
+<section class="panel form-panel"><h3>Legacy records</h3><p class="muted" style="margin:4px 0 0">{{ legacy_assignment_count }} unowned assignment(s) and {{ legacy_submission_count }} related submission(s) are kept but hidden from teachers until reconciled.</p></section>
+{% endblock %}

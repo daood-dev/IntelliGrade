@@ -1,0 +1,19 @@
+{% extends "_auth.html" %}{% from "_ui.html" import icon, flashes %}
+{% block title %}Create {{ role }} account · IntelliGrade{% endblock %}
+{% block aside %}
+<h1>{{ 'Set up your teaching space.' if role == 'teacher' else 'Join your class.' }}</h1>
+<p>{{ 'Teacher accounts are approved by an administrator before the teaching tools unlock.' if role == 'teacher' else 'Create an account, then enter the class code your teacher gave you.' }}</p>
+{% endblock %}
+{% block card %}
+<a class="back-link" href="{{ url_for('portal_home') }}">{{ icon('back', 16) }}All sign-in options</a>
+<h1>Create a {{ role }} account</h1>
+<p>{% if role == 'teacher' %}An administrator will review your request before you can sign in.{% else %}You can join a class with your teacher's code after signing in.{% endif %}</p>
+{{ flashes() }}
+{% if config.FIREBASE_ENABLED %}{% set fb_mode = 'register' %}{% include "_firebase_auth.html" %}{% endif %}
+<form method="post" class="auth-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label>Full name<input name="name" required autocomplete="name"></label>
+<label>Email address<input type="email" name="email" required autocomplete="email" placeholder="you@school.org"></label>
+<label>Password<input type="password" name="password" required minlength="8" autocomplete="new-password"><small>At least 8 characters.</small></label>
+<button class="btn btn-primary full-btn" type="submit">Create account</button></form>
+<p class="auth-switch">Already registered? <a href="{{ url_for('teacher_login' if role == 'teacher' else 'student_login') }}">Sign in</a></p>
+{% endblock %}

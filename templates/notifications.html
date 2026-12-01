@@ -1,0 +1,15 @@
+{% extends 'student_base.html' if session.get('role') == 'student' else 'base.html' %}
+{% block title %}Notifications · IntelliGrade{% endblock %}
+{% block page_heading %}Notifications{% endblock %}
+{% block content %}
+<div class="page-intro"><div><h2>Your notifications</h2><p>{{ unread_count }} unread notification(s). Announcements and published-grade alerts appear here.</p></div>
+<form method="post" action="{{ url_for('mark_all_notifications_read') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-outline" type="submit" {% if unread_count == 0 %}disabled{% endif %}>Mark all as read</button></form></div>
+<div class="panel"><div class="table-wrap"><table><thead><tr><th>Status</th><th>Notification</th><th>Class</th><th>Date</th><th>Action</th></tr></thead><tbody>
+{% for n in notifications %}<tr>
+<td>{% if n.read_at %}<span class="tag">Read</span>{% else %}<span class="tag tag-green">Unread</span>{% endif %}</td>
+<td><b>{{ n.title }}</b><p class="muted" style="white-space:pre-wrap">{{ n.body }}</p></td>
+<td>{{ n.class_name or '—' }}</td><td>{{ n.created_at|dt }}</td>
+<td>{% if not n.read_at %}<form method="post" action="{{ url_for('mark_notification_read', notification_id=n.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-small btn-outline" type="submit">Mark read</button></form>{% else %}<a class="text-link" href="{{ n.target_url or url_for('notifications_center') }}">Open</a>{% endif %}</td>
+</tr>{% else %}<tr><td colspan="5">You’re all caught up. New class announcements and published grades will appear here.</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

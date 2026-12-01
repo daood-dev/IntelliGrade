@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% block title %}AI assistant · IntelliGrade AI{% endblock %}{% block page_heading %}AI assistant{% endblock %}{% block content %}
+<div class="page-intro"><div><h2>Ask about your classes</h2><p>An AI agent that looks up your real class data to answer. It is read-only: it cannot grade, publish or change anything, and it only sees your own classes. Student names and statistics are sent to the AI provider to answer; student answer text is not.</p></div></div>
+{% if not enabled %}<div class="panel answer-panel"><p><b>The assistant is switched off.</b> An administrator can enable it under Admin › Agents.</p></div>
+{% elif not ai_ready %}<div class="panel answer-panel"><p><b>No AI provider is configured.</b> Ask your administrator to set <code>GEMINI_API_KEY</code> in <code>.env</code> and restart the app.</p></div>
+{% else %}
+<div class="panel answer-panel"><div id="chat-log" class="chat-log" aria-live="polite"></div>
+<div class="chat-chips">{% for q in ['Which students in my classes may need support?','What is waiting for my review?','How did my latest assignment go?','Are there any similarity flags I should look at?'] %}<button type="button" class="btn btn-outline btn-small chip">{{ q }}</button>{% endfor %}</div>
+<form id="chat-form" class="chat-form"><input id="chat-input" maxlength="1500" placeholder="Ask a question about your classes…" autocomplete="off" required><button class="btn btn-primary" id="chat-send" type="submit">Ask</button></form></div>
+<script>
+(function(){
+  var log=document.getElementById('chat-log'),form=document.getElementById('chat-form'),input=document.getElementById('chat-input'),send=document.getElementById('chat-send');
+  var csrf={{ csrf_token()|tojson }},url={{ url_for('assistant_ask')|tojson }},history=[];
+  function add(role,text){var d=document.createElement('div');d.className='chat-msg '+role;d.textContent=text;log.appendChild(d);log.scrollTop=log.scrollHeight;return d;}
+  async function ask(q){
+    add('user',q);var wait=add('bot','Thinking…');send.disabled=true;
+    var body=new FormData();body.append('csrf_token',csrf);body.append('message',q);body.append('history',JSON.stringify(history.slice(-8)));
+    try{
+      var r=await fetch(url,{method:'POST',body:body,credentials:'same-origin'});var data=await r.json().catch(function(){return {};});
+      if(r.ok&&data.answer){wait.textContent=data.answer;history.push({role:'user',content:q},{role:'assistant',content:data.answer});}
+      else{wait.textContent=data.error||'Something went wrong.';wait.classList.add('error');}
+    }catch(e){wait.textContent='Network error. Please try again.';wait.classList.add('error');}
+    send.disabled=false;input.focus();
+  }
+  form.addEventListener('submit',function(e){e.preventDefault();var q=input.value.trim();if(!q)return;input.value='';ask(q);});
+  document.querySelectorAll('.chip').forEach(function(b){b.addEventListener('click',function(){ask(b.textContent);});});
+})();
+</script>{% endif %}{% endblock %}

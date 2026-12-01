@@ -1,0 +1,6 @@
+{% extends "admin_base.html" %}{% block title %}Audit log{% endblock %}{% block page_heading %}Audit log{% endblock %}{% block content %}
+<div class="page-intro"><div><h2>Audit log</h2><p>The latest 200 administrative actions. Passwords are never recorded.</p></div></div>
+<section class="panel"><div class="table-wrap"><table><thead><tr><th>When</th><th>Admin</th><th>Action</th><th>Target</th><th>Detail</th></tr></thead><tbody>
+{% for e in entries %}<tr><td>{{ e.created_at|dt }}</td><td>{{ e.admin_name or '—' }}</td><td><span class="tag">{{ e.action.replace('_',' ') }}</span></td><td>{{ e.target_type or '' }}{% if e.target_id %} #{{ e.target_id }}{% endif %}</td><td>{{ e.detail or '' }}</td></tr>
+{% else %}<tr><td colspan="5">Nothing recorded yet.</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

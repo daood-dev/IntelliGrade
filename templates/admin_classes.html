@@ -1,0 +1,7 @@
+{% extends "admin_base.html" %}{% block title %}Classes{% endblock %}{% block page_heading %}Classes{% endblock %}{% block content %}
+<div class="page-intro"><div><h2>All classes</h2><p>Platform-wide view of classrooms, enrolment and activity.</p></div></div>
+<section class="panel"><div class="table-wrap"><table><thead><tr><th>Class</th><th>Subject</th><th>Teacher</th><th>Students</th><th>Assignments</th><th>Submissions</th><th>Join code</th><th></th></tr></thead><tbody>
+{% for c in classes %}<tr><td><b>{{ c.name }}</b></td><td>{{ c.subject }}</td><td>{{ c.teacher_name }}</td><td>{{ c.student_count }}</td><td>{{ c.assignment_count }}</td><td>{{ c.submission_count }}</td><td><code>{{ c.join_code }}</code></td>
+<td><form method="post" action="{{ url_for('admin_class_regenerate_code', class_id=c.id) }}" onsubmit="return confirm('Old join code will stop working. Continue?')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-outline btn-small" type="submit">New code</button></form></td></tr>
+{% else %}<tr><td colspan="8">No classes yet.</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

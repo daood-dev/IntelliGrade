@@ -1,0 +1,18 @@
+{% extends "_auth.html" %}{% from "_ui.html" import icon, flashes %}
+{% block title %}{{ role|title }} sign in · IntelliGrade{% endblock %}
+{% block aside %}
+<h1>{{ 'Pick up where you left off.' if role == 'teacher' else 'Your work and feedback, in one place.' }}</h1>
+<p>{{ 'See what is waiting for review, publish grades and check how each class is doing.' if role == 'teacher' else 'Submit work, read your teacher\'s feedback and keep track of what is due.' }}</p>
+{% endblock %}
+{% block card %}
+<a class="back-link" href="{{ url_for('portal_home') }}">{{ icon('back', 16) }}All sign-in options</a>
+<h1>{{ role|title }} sign in</h1>
+<p>Welcome back. Enter your details to continue.</p>
+{{ flashes() }}
+{% if config.FIREBASE_ENABLED %}{% set fb_mode = 'login' %}{% include "_firebase_auth.html" %}{% endif %}
+<form method="post" class="auth-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label>Email address<input type="email" name="email" required autocomplete="email" placeholder="you@school.org"></label>
+<label>Password<input type="password" name="password" required autocomplete="current-password"></label>
+<button class="btn btn-primary full-btn" type="submit">Sign in</button></form>
+<p class="auth-switch">New here? <a href="{{ url_for('register', role=role) }}">Create a {{ role }} account</a></p>
+{% endblock %}

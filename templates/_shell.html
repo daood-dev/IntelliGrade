@@ -1,0 +1,28 @@
+{% from "_ui.html" import icon, logo, flashes %}<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}IntelliGrade{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body class="app-body">
+<a class="skip" href="#content">Skip to content</a>
+<div class="app">
+<aside class="sidebar" id="sidebar" aria-label="Main navigation">
+<a class="brand" href="{% block home_url %}/{% endblock %}">{{ logo() }}<span class="brand-name">IntelliGrade</span></a>
+<nav class="nav">{% block nav %}{% endblock %}</nav>
+<div class="sidebar-foot"><div class="profile"><span class="avatar" aria-hidden="true">{{ session.get('name', '?')[:1]|upper }}</span><div class="profile-text"><b>{{ session.get('name', '') }}</b><small>{% block role_label %}Account{% endblock %}</small></div></div>
+<div class="foot-links"><a class="nav-link {{ 'active' if request.endpoint == 'account_password' }}" href="{{ url_for('account_password') }}">{{ icon('lock', 18) }}<span>Account</span></a>
+<form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="nav-link" type="submit">{{ icon('logout', 18) }}<span>Sign out</span></button></form></div></div>
+</aside>
+<div class="scrim"></div>
+<div class="main">
+<header class="topbar"><button class="icon-btn menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="sidebar">{{ icon('menu', 20) }}</button>
+<div class="crumbs"><span>{{ self.role_label() }}</span><span class="crumb-sep">/</span><b>{% block page_heading %}{% endblock %}</b></div>
+<div class="top-actions">{% block top_actions %}{% endblock %}</div></header>
+{{ flashes() }}
+<main class="page-content" id="content">{% block content %}{% endblock %}</main>
+</div></div>
+<script>(function(){var b=document.body,m=document.querySelector('.menu-btn'),s=document.querySelector('.scrim');function set(o){b.classList.toggle('nav-open',o);if(m)m.setAttribute('aria-expanded',o?'true':'false');}
+if(m)m.addEventListener('click',function(){set(!b.classList.contains('nav-open'));});if(s)s.addEventListener('click',function(){set(false);});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false);});})();</script>
+</body></html>

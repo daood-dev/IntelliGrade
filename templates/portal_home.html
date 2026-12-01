@@ -1,0 +1,26 @@
+{% extends "_auth.html" %}{% from "_ui.html" import icon, mark, flashes %}
+{% block title %}Sign in · IntelliGrade{% endblock %}
+{% block aside %}
+<h1>Marking that keeps the teacher in charge.</h1>
+<p>AI drafts a score and feedback against your rubric. You review, adjust and publish.</p>
+<figure class="specimen" style="margin:0" aria-label="Example of a marked answer">
+<div class="specimen-meta">Short answer, Machine learning</div>
+<p class="answer-text">Machine learning lets systems learn from data. <span class="pen">Supervised learning</span> trains on labelled examples, for instance spam filtering in email.</p>
+<div class="specimen-note">{{ icon('check', 16) }}<span>Good example. Name the labels next time.</span></div>
+<div class="specimen-foot"><small>AI suggested 15.<br>Teacher confirmed 16.</small>{{ mark(16, 20, 'lg') }}</div>
+</figure>
+{% endblock %}
+{% block card %}
+<h1>Sign in to IntelliGrade</h1>
+<p>Choose how you use the platform.</p>
+{{ flashes() }}
+<div class="portal-roles">
+<a class="portal-role" href="{{ url_for('teacher_login') }}">{{ icon('assignments', 22) }}<span class="role-text"><b>Teacher</b><span>Set work, review marks, publish grades</span></span>{{ icon('next', 18) }}</a>
+<a class="portal-role" href="{{ url_for('student_login') }}">{{ icon('book', 22) }}<span class="role-text"><b>Student</b><span>Submit work and read your feedback</span></span>{{ icon('next', 18) }}</a>
+<a class="portal-role" href="{{ url_for('admin_login') }}">{{ icon('admin', 22) }}<span class="role-text"><b>Administrator</b><span>Manage accounts and oversee the platform</span></span>{{ icon('next', 18) }}</a>
+</div>
+<div class="portal-links"><a href="{{ url_for('register', role='teacher') }}">Create a teacher account</a><a href="{{ url_for('register', role='student') }}">Create a student account</a></div>
+{% if config.DEMO_MODE %}<details class="demo-box"><summary>Demo accounts (local testing only)</summary>
+<code>Teacher: teacher@example.com / teacher123</code><code>Student: student@example.com / student123</code><code>Student 2: student2@example.com / student123</code><code>Admin: admin@demo.local / AdminDemo123!</code><code>Pending teacher: pending@example.com / teacher123</code><code>Class join code: DEMO123</code>
+<p class="demo-note">Demo mode is on. Turn off INTELLIGRADE_DEMO_MODE before any real deployment.</p></details>{% endif %}
+{% endblock %}

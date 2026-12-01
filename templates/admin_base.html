@@ -1,0 +1,13 @@
+{% extends "_shell.html" %}{% from "_ui.html" import icon %}
+{% block home_url %}{{ url_for('admin_dashboard') }}{% endblock %}
+{% block role_label %}Administrator{% endblock %}
+{% block page_heading %}Administration{% endblock %}
+{% block nav %}{% set ep = request.endpoint %}
+<div class="nav-label">Administration</div>
+<a class="nav-link {{ 'active' if ep == 'admin_dashboard' }}" href="{{ url_for('admin_dashboard') }}">{{ icon('overview') }}<span>Dashboard</span></a>
+<a class="nav-link {{ 'active' if ep == 'admin_users' }}" href="{{ url_for('admin_users') }}">{{ icon('users') }}<span>Users</span></a>
+<a class="nav-link {{ 'active' if ep == 'admin_classes' }}" href="{{ url_for('admin_classes') }}">{{ icon('classes') }}<span>Classes</span></a>
+<div class="nav-label">Oversight</div>
+<a class="nav-link {{ 'active' if ep == 'admin_agents' }}" href="{{ url_for('admin_agents') }}">{{ icon('agents') }}<span>AI agents</span></a>
+<a class="nav-link {{ 'active' if ep == 'admin_audit' }}" href="{{ url_for('admin_audit') }}">{{ icon('audit') }}<span>Audit log</span></a>
+{% endblock %}

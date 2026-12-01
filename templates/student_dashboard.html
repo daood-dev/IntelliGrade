@@ -1,0 +1,17 @@
+{% extends "student_base.html" %}{% from "_ui.html" import icon, mark %}
+{% block title %}My classroom · IntelliGrade{% endblock %}{% block page_heading %}My classroom{% endblock %}
+{% block content %}
+<div class="page-intro"><div><h2>Hello, {{ session.get('name', 'Student').split(' ')[0] }}</h2><p>Your assignments, announcements and recent feedback.</p></div>
+<div class="action-row"><a class="btn btn-outline" href="{{ url_for('student_progress') }}">{{ icon('progress', 16) }}My progress</a><a class="btn btn-outline" href="{{ url_for('student_join_class') }}">{{ icon('join', 16) }}Join a class</a></div></div>
+
+<div class="section-heading" style="margin-top:0"><div><h3>Assignments</h3><p>Open an assignment to read the instructions and submit your work.</p></div></div>
+<div class="student-assignment-grid">{% for a in assignments %}<article class="panel student-assignment"><span class="muted small">{{ a.subject }}, {{ a.max_marks }} marks{% if a.due_at %}, due {{ a.due_at.replace('T', ' ')[:16] }}{% endif %}</span><h3>{{ a.title }}</h3><p class="muted">{{ a.rubric[:130] }}{% if a.rubric|length > 130 %}…{% endif %}</p>
+<div class="student-assignment-actions">{% if a.my_submissions %}<span class="tag tag-green">Submitted{% if a.my_submissions > 1 %} ({{ a.my_submissions }} attempts){% endif %}</span>{% else %}<span class="tag tag-amber">Not submitted</span>{% endif %}<a class="btn btn-primary btn-small" href="{{ url_for('student_submit', assignment_id=a.id) }}">{{ 'View or resubmit' if a.my_submissions else 'Start' }}</a></div></article>
+{% else %}<div class="panel empty-state" style="grid-column:1/-1"><b>No assignments yet</b><p>Join a class with the code from your teacher, and its assignments will appear here.</p><a class="btn btn-primary" href="{{ url_for('student_join_class') }}">Join a class</a></div>{% endfor %}</div>
+
+<div class="section-heading"><div><h3>My recent work</h3><p>Marks appear once your teacher publishes them.</p></div></div>
+<div class="panel"><div class="table-wrap"><table><thead><tr><th>Assignment</th><th>Submitted</th><th>Mark</th><th>Status</th><th></th></tr></thead><tbody>{% for s in submissions %}<tr><td><b>{{ s.assignment_title }}</b></td><td>{{ s.created_at|dt }}</td><td>{% if s.grade_published %}{{ mark(s.score, s.max_marks) }}{% else %}<span class="muted">Not published yet</span>{% endif %}</td><td>{% if s.grade_published %}<span class="tag tag-green">Graded</span>{% else %}<span class="tag">With your teacher</span>{% endif %}</td><td><a class="text-link" href="{{ url_for('student_submission_detail', submission_id=s.id) }}">{{ 'Read feedback' if s.grade_published else 'View' }}</a></td></tr>{% else %}<tr><td colspan="5">You have not submitted any work yet.</td></tr>{% endfor %}</tbody></table></div></div>
+
+<div class="section-heading"><div><h3>Announcements</h3><p>Updates from your teachers.</p></div></div>
+<div class="student-assignment-grid">{% for n in announcements %}<article class="panel student-assignment"><span class="muted small">{{ n.class_name }}, {{ n.teacher_name }}</span><h3>{{ n.title }}</h3><p style="white-space:pre-wrap">{{ n.body }}</p><span class="muted small" style="margin-top:6px">{{ n.created_at|dt }}</span></article>{% else %}<div class="panel empty-state" style="grid-column:1/-1"><b>No announcements</b><p>Class updates from your teachers will show up here.</p></div>{% endfor %}</div>
+{% endblock %}

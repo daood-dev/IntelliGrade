@@ -1,0 +1,11 @@
+{% extends "student_base.html" %}{% from "_ui.html" import icon, mark, status_tag %}
+{% block title %}My progress · IntelliGrade{% endblock %}
+{% block page_heading %}My learning progress{% endblock %}
+{% block content %}
+<div class="page-intro"><div><h2>Progress overview</h2><p>Only grades your teacher has published are included. Unpublished marks stay hidden until your teacher releases them.</p></div><div class="action-row"><a class="btn btn-outline" href="{{ url_for('export_student_progress_csv') }}">{{ icon('download', 16) }}CSV</a><a class="btn btn-outline" href="{{ url_for('student_progress_pdf') }}">{{ icon('download', 16) }}PDF</a></div></div>
+<div class="stats-grid"><div class="stat-card"><div class="stat-top">Assignments tracked</div><div class="stat-number">{{ progress|length }}</div></div><div class="stat-card"><div class="stat-top">Published grades</div><div class="stat-number">{{ graded_count }}</div></div><div class="stat-card"><div class="stat-top">Average published mark</div><div class="stat-number">{% if average_pct is not none %}{{ average_pct }}<small>%</small>{% else %}—{% endif %}</div></div></div>
+<div class="panel"><div class="panel-head"><div><h3>Assignment progress</h3><p>Only marks your teacher has published are shown.</p></div></div><div class="table-wrap"><table><thead><tr><th>Assignment</th><th>Subject</th><th>Attempts</th><th>Mark</th><th>Status</th></tr></thead><tbody>
+{% for item in progress %}<tr><td><b>{{ item.title }}</b></td><td>{{ item.subject }}</td><td>{{ item.attempts }}</td><td>{% if item.published_score is not none %}{{ mark(item.published_score, item.max_marks) }}{% else %}<span class="muted">Not published</span>{% endif %}</td><td>{% if item.published_score is not none %}<span class="tag tag-green">Graded</span>{% elif item.attempts %}<span class="tag tag-purple">In review</span>{% else %}<span class="tag">Not submitted</span>{% endif %}</td></tr>
+{% else %}<tr><td colspan="5">Join a class to see assignments and progress here.</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}
